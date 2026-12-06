@@ -184,7 +184,7 @@
       color: var(--accent);
     }
 
-    /* BARRA DE INDICADORES EN VIVO (CARRUSEL HORIZONTAL COMPACTO) */
+    /* BARRA DE INDICADORES EN VIVO */
     .kpis-strip {
       display: flex;
       gap: 10px;
@@ -423,7 +423,7 @@
       border-color: #0f172a;
     }
 
-    /* VISTA DE LECTURA DE ARTÍCULO (MODAL PANTALLA COMPLETA) */
+    /* VISTA DE LECTURA DE ARTÍCULO */
     .reader-view {
       display: none;
       position: fixed;
@@ -663,16 +663,16 @@
     const FALLBACK_IMG = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s1600/LOGO_C_TRANS.png';
 
     const SECTIONS = {
-      portada:     { title: 'Portada',            label: '' },
-      mexico:      { title: 'México',             label: 'México' },
-      caribe:      { title: 'Caribe Mexicano',    label: 'Caribe Mexicano' },
-      narcotrafico:{ title: 'Narcotráfico',       label: 'Narcotráfico' },
-      turismo:     { title: 'Turismo',            label: 'Turismo' },
-      elecciones:  { title: 'Elecciones QR 2027', label: 'Elecciones QR 2027' },
-      fotogaleria: { title: 'Fotogalería',        label: 'Megafoto' },
-      videoteca:   { title: 'Videoteca',          label: 'Movies' },
-      especiales:  { title: 'Especiales',         label: 'Especiales' },
-      guardados:   { title: 'Notas Guardadas',    label: '__SAVED__' }
+      portada:      { title: 'Portada',            label: '' },
+      mexico:       { title: 'México',             label: 'México' },
+      caribe:       { title: 'Caribe Mexicano',    label: 'Caribe Mexicano' },
+      narcotrafico: { title: 'Narcotráfico',       label: 'Narcotráfico' },
+      turismo:      { title: 'Turismo',            label: 'Turismo' },
+      elecciones:   { title: 'Elecciones QR 2027', label: 'Elecciones QR 2027' },
+      fotogaleria:  { title: 'Fotogalería',        label: 'Megafoto' },
+      videoteca:    { title: 'Videoteca',          label: 'Movies' },
+      especiales:   { title: 'Especiales',         label: 'Especiales' },
+      guardados:    { title: 'Notas Guardadas',    label: '__SAVED__' }
     };
 
     const DRAWER_ORDER = [
@@ -692,6 +692,41 @@
     let currentArticles = [];
     let activeReaderArticle = null;
     let deferredInstallPrompt = null;
+    let jsonpCounter = 0;
+
+    // CARGADOR JSONP NATIVO PARA BLOGGER (EVITA BLOQUEO CORS DESDE GITHUB.IO)
+    function fetchBloggerJsonp(pathWithParams) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__caribeFeedCb_' + (++jsonpCounter) + '_' + Date.now();
+        const script = document.createElement('script');
+        const sep = pathWithParams.includes('?') ? '&' : '?';
+        const url = `${BLOG_BASE}${pathWithParams}${sep}alt=json-in-script&callback=${cbName}`;
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Tiempo de espera agotado'));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Error al cargar script de Blogger'));
+        };
+
+        script.src = url;
+        document.body.appendChild(script);
+      });
+    }
 
     // 1. REGISTRO DEL SERVICE WORKER (PWA)
     if ('serviceWorker' in navigator) {
@@ -811,7 +846,7 @@
       return { id, title, contentHtml, excerpt, published, image, url, primaryLabel };
     }
 
-    // 5. NOTAS GUARDADAS (OFFLINE EN LOCALSTORAGE)
+    // 5. NOTAS GUARDADAS
     function getSavedArticles() {
       try {
         return JSON.parse(localStorage.getItem(SAVED_STORAGE_KEY) || '[]');
@@ -848,7 +883,7 @@
       updateReaderSaveBtn();
     }
 
-    // 6. CARGA DE SECCIONES DESDE EL FEED DE CARIBE.MX
+    // 6. CARGA DE SECCIONES DESDE EL FEED DE CARIBE.MX (VÍA JSONP)
     function selectSection(key) {
       activeSectionKey = key;
       toggleDrawer(false);
@@ -880,15 +915,13 @@
       const root = document.getElementById('newsFeedRoot');
       root.innerHTML = '<div class="state-box">Sincronizando con CARIBE.MX...</div>';
 
-      const feedUrl = labelName
-        ? `${BLOG_BASE}/feeds/posts/default/-/${encodeURIComponent(labelName)}?alt=json&max-results=18`
-        : `${BLOG_BASE}/feeds/posts/default?alt=json&max-results=22`;
+      const path = labelName
+        ? `/feeds/posts/default/-/${encodeURIComponent(labelName)}?max-results=18`
+        : `/feeds/posts/default?max-results=22`;
 
-      fetch(feedUrl)
-        .then((res) => res.json())
+      fetchBloggerJsonp(path)
         .then((json) => {
           const rawEntries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
-          // Filtrar posts técnicos de la barra de indicadores en la portada general
           const filtered = rawEntries
             .map(normalizeBloggerEntry)
             .filter((item) => {
@@ -927,7 +960,7 @@
           const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : (isPhoto ? '<span class="media-badge">📷 La Foto</span>' : '');
           return `<article class="news-card is-hero" onclick="openReaderByIndex(${index})">
             <div class="news-card-media">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
               ${mediaTag}
             </div>
             <span class="news-tag">${art.primaryLabel}</span>
@@ -951,7 +984,7 @@
               </div>
             </div>
             <div class="news-card-thumb">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="lazy" />
             </div>
           </div>
         </article>`;
@@ -1008,11 +1041,10 @@
       }
     }
 
-    // 8. SINCRONIZACIÓN DE LOS 4 INDICADORES EN VIVO
+    // 8. SINCRONIZACIÓN DE LOS 4 INDICADORES EN VIVO (VÍA JSONP)
     function loadLiveIndicators() {
       // Aeropuerto AIC
-      fetch(`${BLOG_BASE}/feeds/posts/default/-/Operaciones%20AIC?alt=json&max-results=1`)
-        .then((r) => r.json())
+      fetchBloggerJsonp('/feeds/posts/default/-/Operaciones%20AIC?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
           if (!entry) return;
@@ -1027,8 +1059,7 @@
         }).catch(() => {});
 
       // Dólar Hoy
-      fetch(`${BLOG_BASE}/feeds/posts/default/-/Dolar%20Hoy?alt=json&max-results=1`)
-        .then((r) => r.json())
+      fetchBloggerJsonp('/feeds/posts/default/-/Dolar%20Hoy?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
           if (!entry) return;
@@ -1040,8 +1071,7 @@
         }).catch(() => {});
 
       // Ocupación Hotelera
-      fetch(`${BLOG_BASE}/feeds/posts/default/-/Ocupacion%20Hotelera?alt=json&max-results=1`)
-        .then((r) => r.json())
+      fetchBloggerJsonp('/feeds/posts/default/-/Ocupacion%20Hotelera?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
           if (!entry) return;
@@ -1054,8 +1084,7 @@
         }).catch(() => {});
 
       // Clima Cancún
-      fetch(`${BLOG_BASE}/feeds/posts/default/-/Clima%20Cancun?alt=json&max-results=1`)
-        .then((r) => r.json())
+      fetchBloggerJsonp('/feeds/posts/default/-/Clima%20Cancun?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
           if (!entry) return;
