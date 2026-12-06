@@ -1,0 +1,26 @@
+{
+  "name": "CARIBE.MX — Periodismo del Caribe Mexicano",
+  "short_name": "CARIBE.MX",
+  "description": "Noticias, análisis, indicadores en vivo, fotogalería y videoteca del Caribe Mexicano y México.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s192/LOGO_C_TRANS.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s512/LOGO_C_TRANS.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
