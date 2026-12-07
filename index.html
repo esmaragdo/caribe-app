@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CARIBE.MX" />
-  <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s512/LOGO_C_TRANS.png" />
+  <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s512/C-CUADRADA.jpg" />
 
   <!-- Tipografía Editorial -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -263,18 +263,20 @@
       height: 46px;
       border-radius: 12px;
       background: #ffffff;
-      padding: 6px;
+      padding: 4px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      overflow: hidden;
     }
 
     .install-app-icon img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      border-radius: 8px;
     }
 
     .install-copy {
@@ -753,7 +755,7 @@
   <!-- ENCABEZADO SUPERIOR -->
   <header class="app-header">
     <div class="header-left" onclick="selectSection('portada')" title="Ir a Portada">
-      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s1600/LOGO_C_TRANS.png" alt="CARIBE.MX" class="app-logo-img" />
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s1600/C-CUADRADA.jpg" alt="CARIBE.MX" class="app-logo-img" />
       <span class="app-brand-name">CARIBE.MX</span>
     </div>
     <div class="header-actions">
@@ -804,7 +806,7 @@
   <div class="install-card" id="installBanner">
     <div class="install-card-left">
       <div class="install-app-icon">
-        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s192/LOGO_C_TRANS.png" alt="App CARIBE.MX" />
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s192/C-CUADRADA.jpg" alt="App CARIBE.MX" />
       </div>
       <div class="install-copy">
         <span class="install-badge">App Oficial Gratis</span>
@@ -924,7 +926,7 @@
   <script>
     const BLOG_BASE = 'https://www.caribe.mx';
     const SAVED_STORAGE_KEY = 'caribemx_saved_articles_v1';
-    const FALLBACK_IMG = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s1600/LOGO_C_TRANS.png';
+    const FALLBACK_IMG = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s1600/C-CUADRADA.jpg';
 
     const SECTIONS = {
       portada:      { title: 'Portada',            label: '' },
@@ -1238,7 +1240,7 @@
           const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : (isPhoto ? '<span class="media-badge">📷 La Foto</span>' : '');
           return `<article class="news-card is-hero" onclick="openReaderByIndex(${index})">
             <div class="news-card-media">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
               ${mediaTag}
             </div>
             <span class="news-tag">${art.primaryLabel}</span>
@@ -1262,7 +1264,7 @@
               </div>
             </div>
             <div class="news-card-thumb">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="lazy" />
             </div>
           </div>
         </article>`;
