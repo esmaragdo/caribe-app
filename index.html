@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CARIBE.MX" />
-  <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s1600/C-CUADRADA.jpg" />
+  <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s512/C-CUADRADA.jpg" />
 
   <!-- Tipografía Editorial -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -470,7 +470,7 @@
 
     /* BLOQUE DE 3 DESTACADAS DEBAJO DE LA PRINCIPAL */
     .destacadas-box {
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -483,19 +483,19 @@
       text-transform: uppercase;
       letter-spacing: 0.7px;
       color: var(--accent);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: block;
     }
 
     .destacadas-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
 
     .destacada-item {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       cursor: pointer;
     }
 
@@ -539,16 +539,16 @@
       padding: 4px 2px;
     }
 
-    /* TARJETAS EDITORIALES */
+    /* TARJETAS EDITORIALES CON FOTO GRANDE 16:9 */
     .news-list {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 20px;
     }
 
     .news-card {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
+      padding-bottom: 18px;
       cursor: pointer;
     }
 
@@ -571,6 +571,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: top center;
       display: block;
     }
 
@@ -588,29 +589,6 @@
       letter-spacing: 0.5px;
     }
 
-    .news-card-row {
-      display: grid;
-      grid-template-columns: 1fr 96px;
-      gap: 12px;
-      align-items: start;
-    }
-
-    .news-card-thumb {
-      width: 96px;
-      height: 96px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #f1f5f9;
-    }
-
-    .news-card-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
-    }
-
     .news-tag {
       font-size: 10px;
       font-weight: 800;
@@ -622,7 +600,7 @@
     }
 
     .news-headline {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
       line-height: 1.28;
       margin: 0 0 6px 0;
@@ -669,6 +647,45 @@
       background: #0f172a;
       color: #ffffff;
       border-color: #0f172a;
+    }
+
+    /* FOOTER EDITORIAL */
+    .app-footer {
+      margin-top: 28px;
+      padding: 20px 16px;
+      border-top: 2px solid var(--ink);
+      background: var(--surface);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .footer-brand {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .footer-copy {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0 0 10px 0;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: none;
     }
 
     /* VISTA DE LECTURA DE ARTÍCULO */
@@ -994,6 +1011,15 @@
     <div id="newsFeedRoot">
       <div class="state-box">Cargando noticias de CARIBE.MX...</div>
     </div>
+
+    <footer class="app-footer">
+      <div class="footer-brand">CARIBE.MX</div>
+      <p class="footer-copy">Cancún y Caribe Mexicano • Información, análisis y cobertura diaria.</p>
+      <div class="footer-links">
+        <a href="https://www.caribe.mx/" target="_blank" rel="noopener noreferrer">Portal Web</a>
+        <a href="https://app.caribe.mx/" target="_self">App CARIBE.MX</a>
+      </div>
+    </footer>
   </main>
 
   <!-- LECTOR DE NOTA COMPLETA -->
@@ -1035,44 +1061,42 @@
   <script>
     const BLOG_BASE = 'https://www.caribe.mx';
     const SAVED_STORAGE_KEY = 'caribemx_saved_articles_v1';
-    const EXTRA_LABEL = 'Extra';       // Etiqueta de la nota principal
-    const DESTACADA_LABEL = 'Destacada'; // Etiqueta de las 3 destacadas
+    const EXTRA_LABEL = 'Extra';       // Nota principal
+    const DESTACADA_LABEL = 'Destacada'; // 3 destacadas
     const FALLBACK_IMG = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWt0ooBxuwx7q5N-ag2Kqsq6pBxZjZJJW7mkgOQsI4fqWpU5z9vBLfrULQJhOXHis6yFhGotMIOwtxkw_UU_fdKnIckKtinG1Lz4olLXYCyMwylc7cBShMiQ-CNq5WGr862qvCuSHmyp69xgC_vddlPz6CR9lTXzW1r0JfN4ckTZ2xbwZTqZTEDXt5lC61/s1600/C-CUADRADA.jpg';
 
     const SECTIONS = {
       portada:      { title: 'Portada',            label: '' },
       mexico:       { title: 'México',             label: 'México' },
+      seguridad:    { title: 'Seguridad y Narco',  label: 'Narcotráfico' },
       caribe:       { title: 'Caribe Mexicano',    label: 'Caribe Mexicano' },
-      narcotrafico: { title: 'Narcotráfico',       label: 'Narcotráfico' },
-      turismo:      { title: 'Turismo',            label: 'Turismo' },
       elecciones:   { title: 'Elecciones QR 2027', label: 'Elecciones QR 2027' },
-      fotogaleria:  { title: 'Fotogalería',        label: 'Megafoto' },
-      videoteca:    { title: 'Videoteca',          label: 'Movies' },
-      especiales:   { title: 'Especiales',         label: 'Especiales' },
+      especial:     { title: 'Especial',           label: 'Especial' },
+      turismo:      { title: 'Turismo',            label: 'Turismo' },
+      lafoto:       { title: 'La Foto',            label: 'La Foto' },
       guardados:    { title: 'Notas Guardadas',    label: '__SAVED__' }
     };
 
+    // ORDEN EXACTO DE SECCIONES EN PORTADA
     const PORTADA_BLOCKS = [
-      { key: 'caribe',       title: 'Caribe Mexicano',    label: 'Caribe Mexicano',    count: 3 },
-      { key: 'mexico',       title: 'México',             label: 'México',             count: 3 },
-      { key: 'turismo',      title: 'Turismo',            label: 'Turismo',            count: 2 },
-      { key: 'elecciones',   title: 'Elecciones QR 2027', label: 'Elecciones QR 2027', count: 2 },
-      { key: 'narcotrafico', title: 'Narcotráfico',       label: 'Narcotráfico',       count: 2 },
-      { key: 'fotogaleria',  title: 'Fotogalería',        label: 'Megafoto',           count: 2 },
-      { key: 'videoteca',    title: 'Videoteca',          label: 'Movies',             count: 2 },
-      { key: 'especiales',   title: 'Especiales',         label: 'Especiales',         count: 2 }
+      { key: 'mexico',     title: 'México',             label: 'México',             count: 3 },
+      { key: 'seguridad',  title: 'Seguridad y Narco',  label: 'Narcotráfico',       count: 3 },
+      { key: 'caribe',     title: 'Caribe Mexicano',    label: 'Caribe Mexicano',    count: 3 },
+      { key: 'elecciones', title: 'Elecciones QR 2027', label: 'Elecciones QR 2027', count: 2 },
+      { key: 'especial',   title: 'Especial',           label: 'Especial',           count: 2 },
+      { key: 'turismo',    title: 'Turismo',            label: 'Turismo',            count: 2 },
+      { key: 'lafoto',     title: 'La Foto',            label: 'La Foto',            count: 2 }
     ];
 
     const DRAWER_ORDER = [
       'portada',
       'mexico',
+      'seguridad',
       'caribe',
-      'narcotrafico',
-      'turismo',
       'elecciones',
-      'fotogaleria',
-      'videoteca',
-      'especiales',
+      'especial',
+      'turismo',
+      'lafoto',
       'guardados'
     ];
 
@@ -1294,7 +1318,7 @@
       const container = document.createElement('div');
       container.innerHTML = rawHtml || '';
 
-      container.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
+      container.querySelectorAll('script, style, noscript, video, iframe, embed, object').forEach((el) => el.remove());
       container.querySelectorAll('[id*="escuchar"], [class*="escuchar"], [class*="audio-player"], [class*="tts"]').forEach((el) => {
         if (/escuchar nota|locución automatizada/i.test(el.textContent || '')) {
           el.remove();
@@ -1305,7 +1329,7 @@
 
       container.querySelectorAll('div, p, section, figure, span').forEach((el) => {
         if (el.classList.contains('x-fallback-card')) return;
-        const hasMedia = el.querySelector('img, video, iframe, audio, svg, table, ul, ol, blockquote, .x-fallback-card');
+        const hasMedia = el.querySelector('img, audio, svg, table, ul, ol, blockquote, .x-fallback-card');
         const textOnly = (el.textContent || '').replace(/\u00a0/g, ' ').trim();
         if (!hasMedia && !textOnly) {
           el.remove();
@@ -1431,7 +1455,7 @@
       updateReaderSaveBtn();
     }
 
-    // 6. JERARQUÍA EDITORIAL: PRINCIPAL ("Extra") + 3 DESTACADAS ("Destacada") + SECCIONES
+    // 6. JERARQUÍA EDITORIAL Y SECCIONES EN FOTO GRANDE
     function selectSection(key) {
       activeSectionKey = key;
       toggleDrawer(false);
@@ -1462,19 +1486,21 @@
       loadLiveIndicators();
     }
 
-    function renderHeroCardHtml(art) {
+    function renderBigCardHtml(art, index, sectionKey, isHero = false) {
       const poolIndex = registerArticleInPool(art);
       const saved = isArticleSaved(art.id);
       const saveText = saved ? 'Guardada ✓' : 'Guardar';
       const saveClass = saved ? 'save-mini-btn is-saved' : 'save-mini-btn';
+      const mediaTag = sectionKey === 'lafoto' ? '<span class="media-badge">📷 La Foto</span>' : '';
 
-      return `<article class="news-card is-hero" onclick="openReaderByIndex(${poolIndex})">
+      return `<article class="news-card${isHero ? ' is-hero' : ''}" onclick="openReaderByIndex(${poolIndex})">
         <div class="news-card-media">
-          <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="eager" />
+          <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
+          ${mediaTag}
         </div>
         <span class="news-tag">${art.primaryLabel}</span>
         <h2 class="news-headline">${art.title}</h2>
-        ${art.excerpt ? `<p class="news-excerpt">${art.excerpt}</p>` : ''}
+        ${isHero && art.excerpt ? `<p class="news-excerpt">${art.excerpt}</p>` : ''}
         <div class="news-meta">
           <span>${art.published}</span>
           <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
@@ -1482,73 +1508,28 @@
       </article>`;
     }
 
-    function renderDestacadaItemHtml(art) {
+    function renderDestacadaBigItemHtml(art) {
       const poolIndex = registerArticleInPool(art);
       const saved = isArticleSaved(art.id);
       const saveText = saved ? 'Guardada ✓' : 'Guardar';
       const saveClass = saved ? 'save-mini-btn is-saved' : 'save-mini-btn';
 
       return `<article class="destacada-item" onclick="openReaderByIndex(${poolIndex})">
-        <div class="news-card-row">
-          <div>
-            <span class="news-tag">${art.primaryLabel}</span>
-            <h3 class="news-headline" style="font-size:15px; margin-bottom:5px;">${art.title}</h3>
-            <div class="news-meta">
-              <span>${art.published}</span>
-              <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
-            </div>
-          </div>
-          <div class="news-card-thumb" style="width:84px; height:84px;">
-            <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
-          </div>
+        <div class="news-card-media" style="margin-bottom:8px;">
+          <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
         </div>
-      </article>`;
-    }
-
-    function renderSectionCardHtml(art, index, sectionKey) {
-      const poolIndex = registerArticleInPool(art);
-      const saved = isArticleSaved(art.id);
-      const saveText = saved ? 'Guardada ✓' : 'Guardar';
-      const saveClass = saved ? 'save-mini-btn is-saved' : 'save-mini-btn';
-      const isVideo = sectionKey === 'videoteca';
-      const isPhoto = sectionKey === 'fotogaleria';
-
-      if ((isPhoto || isVideo) && index === 0) {
-        const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : '<span class="media-badge">📷 La Foto</span>';
-        return `<article class="news-card" onclick="openReaderByIndex(${poolIndex})">
-          <div class="news-card-media">
-            <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
-            ${mediaTag}
-          </div>
-          <span class="news-tag">${art.primaryLabel}</span>
-          <h3 class="news-headline">${art.title}</h3>
-          <div class="news-meta">
-            <span>${art.published}</span>
-            <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
-          </div>
-        </article>`;
-      }
-
-      return `<article class="news-card" onclick="openReaderByIndex(${poolIndex})">
-        <div class="news-card-row">
-          <div>
-            <span class="news-tag">${art.primaryLabel}</span>
-            <h3 class="news-headline">${art.title}</h3>
-            <div class="news-meta">
-              <span>${art.published}</span>
-              <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
-            </div>
-          </div>
-          <div class="news-card-thumb">
-            <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
-          </div>
+        <span class="news-tag">${art.primaryLabel}</span>
+        <h3 class="news-headline" style="font-size:15.5px; margin-bottom:5px;">${art.title}</h3>
+        <div class="news-meta">
+          <span>${art.published}</span>
+          <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
         </div>
       </article>`;
     }
 
     function loadPortadaJerarquica() {
       const root = document.getElementById('newsFeedRoot');
-      root.innerHTML = '<div class="state-box">Cargando jerarquía editorial de CARIBE.MX...</div>';
+      root.innerHTML = '<div class="state-box">Cargando portada de CARIBE.MX...</div>';
       currentArticles = [];
 
       const extraPromise = fetchBloggerJsonp(`/feeds/posts/default/-/${encodeURIComponent(EXTRA_LABEL)}?max-results=4`)
@@ -1576,14 +1557,14 @@
         const excludedIds = new Set();
         let htmlOutput = '';
 
-        // 1. Nota Principal desde etiqueta "Extra"
+        // 1. Nota Principal ("Extra")
         const principal = extraList[0] || latestList[0] || null;
         if (principal) {
           excludedIds.add(principal.id);
-          htmlOutput += `<div class="news-list">${renderHeroCardHtml(principal)}</div>`;
+          htmlOutput += `<div class="news-list">${renderBigCardHtml(principal, 0, 'portada', true)}</div>`;
         }
 
-        // 2. Tres Destacadas desde etiqueta "Destacada" (sin repetir la principal)
+        // 2. Tres Destacadas ("Destacada")
         const destacadas = [];
         for (const item of [...destacadaList, ...latestList]) {
           if (destacadas.length >= 3) break;
@@ -1596,11 +1577,11 @@
         if (destacadas.length > 0) {
           htmlOutput += `<section class="destacadas-box">
             <span class="destacadas-label">Destacadas</span>
-            <div class="destacadas-list">${destacadas.map((d) => renderDestacadaItemHtml(d)).join('')}</div>
+            <div class="destacadas-list">${destacadas.map((d) => renderDestacadaBigItemHtml(d)).join('')}</div>
           </section>`;
         }
 
-        // 3. Debajo, cada sección en su orden cronológico real del feed
+        // 3. Secciones en el orden exacto solicitado
         sectionResults.forEach(({ block, items }) => {
           const cronologicas = items.filter((it) => !excludedIds.has(it.id)).slice(0, block.count);
           if (!cronologicas.length) return;
@@ -1610,7 +1591,7 @@
               <h2 class="section-block-title">${block.title}</h2>
               <button type="button" class="section-block-more" onclick="selectSection('${block.key}')">Ver sección →</button>
             </div>
-            <div class="news-list">${cronologicas.map((art, i) => renderSectionCardHtml(art, i, block.key)).join('')}</div>
+            <div class="news-list">${cronologicas.map((art, i) => renderBigCardHtml(art, i + 1, block.key, false)).join('')}</div>
           </section>`;
         });
 
@@ -1648,7 +1629,7 @@
       }
 
       root.innerHTML = `<div class="news-list">${
-        articles.map((art, index) => index === 0 ? renderHeroCardHtml(art) : renderSectionCardHtml(art, index, sectionKey)).join('')
+        articles.map((art, index) => renderBigCardHtml(art, index, sectionKey, index === 0)).join('')
       }</div>`;
     }
 
