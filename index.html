@@ -468,44 +468,57 @@
       padding: 16px 16px calc(92px + var(--safe-bottom)) 16px;
     }
 
-    .section-header {
+    /* BLOQUES POR SECCIÓN EN PORTADA */
+    .section-block {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-block-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--ink);
+      margin-bottom: 12px;
     }
 
-    .section-title {
-      font-size: 16px;
+    .section-block-title {
+      font-size: 15px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+      color: var(--ink);
       margin: 0;
     }
 
-    .section-count {
+    .section-block-more {
+      background: none;
+      border: none;
+      color: var(--accent);
       font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      padding: 4px 2px;
     }
 
     /* TARJETAS EDITORIALES */
     .news-list {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .news-card {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 18px;
+      padding-bottom: 16px;
       cursor: pointer;
     }
 
     .news-card:last-child {
       border-bottom: none;
+      padding-bottom: 4px;
     }
 
     .news-card-media {
@@ -573,7 +586,7 @@
     }
 
     .news-headline {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 900;
       line-height: 1.28;
       margin: 0 0 6px 0;
@@ -622,7 +635,7 @@
       border-color: #0f172a;
     }
 
-    /* VISTA DE LECTURA DE ARTÍCULO (PULIDA PARA MÓVIL) */
+    /* VISTA DE LECTURA DE ARTÍCULO */
     .reader-view {
       display: none;
       position: fixed;
@@ -942,11 +955,7 @@
 
   <!-- FEED DE NOTICIAS -->
   <main class="feed-container">
-    <div class="section-header">
-      <h1 class="section-title" id="currentSectionTitle">Portada</h1>
-      <span class="section-count" id="currentSectionCount"></span>
-    </div>
-    <div id="newsFeedRoot" class="news-list">
+    <div id="newsFeedRoot">
       <div class="state-box">Cargando noticias de CARIBE.MX...</div>
     </div>
   </main>
@@ -1005,6 +1014,17 @@
       guardados:    { title: 'Notas Guardadas',    label: '__SAVED__' }
     };
 
+    const PORTADA_BLOCKS = [
+      { key: 'caribe',       title: 'Caribe Mexicano',    label: 'Caribe Mexicano',    count: 3 },
+      { key: 'mexico',       title: 'México',             label: 'México',             count: 3 },
+      { key: 'turismo',      title: 'Turismo',            label: 'Turismo',            count: 2 },
+      { key: 'elecciones',   title: 'Elecciones QR 2027', label: 'Elecciones QR 2027', count: 2 },
+      { key: 'narcotrafico', title: 'Narcotráfico',       label: 'Narcotráfico',       count: 2 },
+      { key: 'fotogaleria',  title: 'Fotogalería',        label: 'Megafoto',           count: 2 },
+      { key: 'videoteca',    title: 'Videoteca',          label: 'Movies',             count: 2 },
+      { key: 'especiales',   title: 'Especiales',         label: 'Especiales',         count: 2 }
+    ];
+
     const DRAWER_ORDER = [
       'portada',
       'mexico',
@@ -1023,6 +1043,15 @@
     let activeReaderArticle = null;
     let deferredInstallPrompt = null;
     let jsonpCounter = 0;
+
+    function registerArticleInPool(art) {
+      const idx = currentArticles.findIndex((a) => a.id === art.id);
+      if (idx === -1) {
+        currentArticles.push(art);
+        return currentArticles.length - 1;
+      }
+      return idx;
+    }
 
     // CARGADOR JSONP NATIVO PARA BLOGGER
     function fetchBloggerJsonp(pathWithParams) {
@@ -1168,7 +1197,6 @@
     }
 
     function enhanceXEmbedsInReader(container) {
-      // Convertir bloques blockquote.twitter-tweet en tarjetas de respaldo visibles + widget de X
       container.querySelectorAll('blockquote.twitter-tweet').forEach((bq) => {
         const links = Array.from(bq.querySelectorAll('a'));
         const tweetLink = links.reverse().find((a) => /https?:\/\/(www\.)?(x\.com|twitter\.com)\/[^/]+\/status\/\d+/i.test(a.href || '')) || links[0];
@@ -1207,14 +1235,12 @@
           wrapper.appendChild(btn);
         }
 
-        // Mantener el blockquote original oculto/enlazado para el widget oficial si carga, o reemplazar si no tiene enlace
         if (tweetUrl) {
           bq.style.display = 'none';
           bq.insertAdjacentElement('afterend', wrapper);
         }
       });
 
-      // Respaldar enlaces sueltos a posts de X que estén solos en un párrafo o div
       container.querySelectorAll('a').forEach((a) => {
         const href = a.href || '';
         if (/https?:\/\/(www\.)?(x\.com|twitter\.com)\/[^/]+\/status\/\d+/i.test(href) && !a.closest('.x-fallback-card')) {
@@ -1230,7 +1256,6 @@
       const container = document.createElement('div');
       container.innerHTML = rawHtml || '';
 
-      // Quitar scripts, estilos, noscript y bloques de reproductor de audio del blog
       container.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
       container.querySelectorAll('[id*="escuchar"], [class*="escuchar"], [class*="audio-player"], [class*="tts"]').forEach((el) => {
         if (/escuchar nota|locución automatizada/i.test(el.textContent || '')) {
@@ -1238,10 +1263,8 @@
         }
       });
 
-      // Preparar respaldo de publicaciones de X
       enhanceXEmbedsInReader(container);
 
-      // Quitar nodos vacíos o que solo tienen espacios/br que generan huecos en blanco
       container.querySelectorAll('div, p, section, figure, span').forEach((el) => {
         if (el.classList.contains('x-fallback-card')) return;
         const hasMedia = el.querySelector('img, video, iframe, audio, svg, table, ul, ol, blockquote, .x-fallback-card');
@@ -1251,7 +1274,6 @@
         }
       });
 
-      // Evitar duplicar exactamente la misma foto principal justo al inicio si ya se muestra arriba
       const imgs = Array.from(container.querySelectorAll('img'));
       if (imgs.length && heroImageUrl) {
         const firstImg = imgs[0];
@@ -1266,7 +1288,6 @@
         }
       }
 
-      // Limpiar estilos en línea rígidos (anchos fijos, alturas fijas o márgenes gigantes)
       container.querySelectorAll('*').forEach((el) => {
         if (el.classList.contains('x-fallback-card') || el.closest('.x-fallback-card')) return;
         if (el.hasAttribute('width')) el.removeAttribute('width');
@@ -1364,13 +1385,15 @@
 
       if (activeSectionKey === 'guardados') {
         renderArticlesList(saved);
-      } else {
+      } else if (activeSectionKey !== 'portada') {
         renderArticlesList(currentArticles);
+      } else {
+        selectSection('portada');
       }
       updateReaderSaveBtn();
     }
 
-    // 6. CARGA DE SECCIONES DESDE EL FEED DE CARIBE.MX (VÍA JSONP)
+    // 6. CARGA DE SECCIONES Y PORTADA ORGANIZADA POR SECCIONES
     function selectSection(key) {
       activeSectionKey = key;
       toggleDrawer(false);
@@ -1380,8 +1403,11 @@
       });
 
       const sec = SECTIONS[key] || SECTIONS.portada;
-      document.getElementById('currentSectionTitle').textContent = sec.title;
-      document.getElementById('currentSectionCount').textContent = '';
+
+      if (key === 'portada') {
+        loadPortadaBySections();
+        return;
+      }
 
       if (sec.label === '__SAVED__') {
         const saved = getSavedArticles();
@@ -1390,7 +1416,7 @@
         return;
       }
 
-      loadFeedSection(sec.label);
+      loadFeedSection(sec.label, key);
     }
 
     function refreshCurrentSection() {
@@ -1398,36 +1424,125 @@
       loadLiveIndicators();
     }
 
-    function loadFeedSection(labelName) {
+    function renderSingleCardHtml(art, index, sectionKey, isHero) {
+      const poolIndex = registerArticleInPool(art);
+      const saved = isArticleSaved(art.id);
+      const saveText = saved ? 'Guardada ✓' : 'Guardar';
+      const saveClass = saved ? 'save-mini-btn is-saved' : 'save-mini-btn';
+      const isVideo = sectionKey === 'videoteca';
+      const isPhoto = sectionKey === 'fotogaleria';
+
+      if (isHero || isPhoto || isVideo) {
+        const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : (isPhoto ? '<span class="media-badge">📷 La Foto</span>' : '');
+        return `<article class="news-card is-hero" onclick="openReaderByIndex(${poolIndex})">
+          <div class="news-card-media">
+            <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
+            ${mediaTag}
+          </div>
+          <span class="news-tag">${art.primaryLabel}</span>
+          <h2 class="news-headline">${art.title}</h2>
+          ${art.excerpt ? `<p class="news-excerpt">${art.excerpt}</p>` : ''}
+          <div class="news-meta">
+            <span>${art.published}</span>
+            <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
+          </div>
+        </article>`;
+      }
+
+      return `<article class="news-card" onclick="openReaderByIndex(${poolIndex})">
+        <div class="news-card-row">
+          <div>
+            <span class="news-tag">${art.primaryLabel}</span>
+            <h2 class="news-headline">${art.title}</h2>
+            <div class="news-meta">
+              <span>${art.published}</span>
+              <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
+            </div>
+          </div>
+          <div class="news-card-thumb">
+            <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function loadPortadaBySections() {
+      const root = document.getElementById('newsFeedRoot');
+      root.innerHTML = '<div class="state-box">Cargando secciones de CARIBE.MX...</div>';
+      currentArticles = [];
+
+      const requests = PORTADA_BLOCKS.map((blk) =>
+        fetchBloggerJsonp(`/feeds/posts/default/-/${encodeURIComponent(blk.label)}?max-results=6`)
+          .then((json) => {
+            const entries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
+            return { block: blk, items: entries.map(normalizeBloggerEntry) };
+          })
+          .catch(() => ({ block: blk, items: [] }))
+      );
+
+      Promise.all(requests).then((results) => {
+        const seenIds = new Set();
+        let htmlOutput = '';
+        let heroRendered = false;
+
+        results.forEach(({ block, items }) => {
+          const uniqueItems = items.filter((it) => {
+            if (seenIds.has(it.id)) return false;
+            seenIds.add(it.id);
+            return true;
+          }).slice(0, block.count);
+
+          if (!uniqueItems.length) return;
+
+          if (!heroRendered) {
+            const lead = uniqueItems[0];
+            htmlOutput += `<div class="news-list">${renderSingleCardHtml(lead, 0, block.key, true)}</div>`;
+            heroRendered = true;
+
+            const rest = uniqueItems.slice(1);
+            htmlOutput += `<section class="section-block" style="margin-top:14px;">
+              <div class="section-block-head">
+                <h2 class="section-block-title">${block.title}</h2>
+                <button type="button" class="section-block-more" onclick="selectSection('${block.key}')">Ver sección →</button>
+              </div>
+              <div class="news-list">${rest.map((art, i) => renderSingleCardHtml(art, i + 1, block.key, false)).join('')}</div>
+            </section>`;
+          } else {
+            htmlOutput += `<section class="section-block">
+              <div class="section-block-head">
+                <h2 class="section-block-title">${block.title}</h2>
+                <button type="button" class="section-block-more" onclick="selectSection('${block.key}')">Ver sección →</button>
+              </div>
+              <div class="news-list">${uniqueItems.map((art, i) => renderSingleCardHtml(art, i, block.key, false)).join('')}</div>
+            </section>`;
+          }
+        });
+
+        root.innerHTML = htmlOutput || '<div class="state-box">No hay publicaciones recientes en CARIBE.MX.</div>';
+      });
+    }
+
+    function loadFeedSection(labelName, sectionKey) {
       const root = document.getElementById('newsFeedRoot');
       root.innerHTML = '<div class="state-box">Sincronizando con CARIBE.MX...</div>';
 
-      const path = labelName
-        ? `/feeds/posts/default/-/${encodeURIComponent(labelName)}?max-results=18`
-        : `/feeds/posts/default?max-results=22`;
+      const path = `/feeds/posts/default/-/${encodeURIComponent(labelName)}?max-results=18`;
 
       fetchBloggerJsonp(path)
         .then((json) => {
           const rawEntries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
-          const filtered = rawEntries
-            .map(normalizeBloggerEntry)
-            .filter((item) => {
-              if (labelName) return true;
-              return !/operaciones aeropuerto internacional de cancún|dólar hoy en cancún|ocupación hotelera en cancún|clima en cancún:/i.test(item.title);
-            });
-
+          const filtered = rawEntries.map(normalizeBloggerEntry);
           currentArticles = filtered;
-          renderArticlesList(filtered);
+          renderArticlesList(filtered, sectionKey);
         })
         .catch(() => {
           root.innerHTML = '<div class="state-box">No se pudo conectar con CARIBE.MX. Revisa tu conexión e intenta de nuevo.</div>';
         });
     }
 
-    function renderArticlesList(articles) {
+    function renderArticlesList(articles, sectionKey = activeSectionKey) {
       const root = document.getElementById('newsFeedRoot');
-      const countEl = document.getElementById('currentSectionCount');
-      countEl.textContent = articles.length ? `${articles.length} notas` : '';
+      currentArticles = articles.slice();
 
       if (!articles.length) {
         root.innerHTML = activeSectionKey === 'guardados'
@@ -1436,46 +1551,9 @@
         return;
       }
 
-      root.innerHTML = articles.map((art, index) => {
-        const saved = isArticleSaved(art.id);
-        const saveText = saved ? 'Guardada ✓' : 'Guardar';
-        const saveClass = saved ? 'save-mini-btn is-saved' : 'save-mini-btn';
-        const isVideo = activeSectionKey === 'videoteca';
-        const isPhoto = activeSectionKey === 'fotogaleria';
-
-        if (index === 0 || isPhoto || isVideo) {
-          const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : (isPhoto ? '<span class="media-badge">📷 La Foto</span>' : '');
-          return `<article class="news-card is-hero" onclick="openReaderByIndex(${index})">
-            <div class="news-card-media">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
-              ${mediaTag}
-            </div>
-            <span class="news-tag">${art.primaryLabel}</span>
-            <h2 class="news-headline">${art.title}</h2>
-            ${art.excerpt ? `<p class="news-excerpt">${art.excerpt}</p>` : ''}
-            <div class="news-meta">
-              <span>${art.published}</span>
-              <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
-            </div>
-          </article>`;
-        }
-
-        return `<article class="news-card" onclick="openReaderByIndex(${index})">
-          <div class="news-card-row">
-            <div>
-              <span class="news-tag">${art.primaryLabel}</span>
-              <h2 class="news-headline">${art.title}</h2>
-              <div class="news-meta">
-                <span>${art.published}</span>
-                <button type="button" class="${saveClass}" onclick="toggleSaveById('${art.id}', event)">${saveText}</button>
-              </div>
-            </div>
-            <div class="news-card-thumb">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="lazy" />
-            </div>
-          </div>
-        </article>`;
-      }).join('');
+      root.innerHTML = `<div class="news-list">${
+        articles.map((art, index) => renderSingleCardHtml(art, index, sectionKey, index === 0)).join('')
+      }</div>`;
     }
 
     // 7. LECTOR DE NOTA COMPLETA Y COMPARTIR NATIVO
@@ -1486,7 +1564,7 @@
 
       const hasHero = art.image && art.image !== FALLBACK_IMG;
       const heroHtml = hasHero
-        ? `<div class="news-card-media" style="margin-bottom:12px;"><img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" /></div>`
+        ? `<div class="news-card-media" style="margin-bottom:12px;"><img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" /></div>`
         : '';
       const cleanedBody = cleanArticleHtmlForApp(art.contentHtml, hasHero ? art.image : '');
 
@@ -1541,7 +1619,6 @@
 
     // 8. SINCRONIZACIÓN DE LOS 4 INDICADORES EN VIVO (VÍA JSONP)
     function loadLiveIndicators() {
-      // Aeropuerto AIC
       fetchBloggerJsonp('/feeds/posts/default/-/Operaciones%20AIC?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
@@ -1556,7 +1633,6 @@
           }
         }).catch(() => {});
 
-      // Dólar Hoy
       fetchBloggerJsonp('/feeds/posts/default/-/Dolar%20Hoy?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
@@ -1568,7 +1644,6 @@
           if (sub) document.getElementById('kpiDolarSub').textContent = sub;
         }).catch(() => {});
 
-      // Ocupación Hotelera
       fetchBloggerJsonp('/feeds/posts/default/-/Ocupacion%20Hotelera?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
@@ -1581,7 +1656,6 @@
           if (can) document.getElementById('kpiOccSub').textContent = riv ? `Cancún ${can} | Riv. ${riv}` : `Cancún ${can}`;
         }).catch(() => {});
 
-      // Clima Cancún
       fetchBloggerJsonp('/feeds/posts/default/-/Clima%20Cancun?max-results=1')
         .then((d) => {
           const entry = d.feed && d.feed.entry && d.feed.entry[0];
