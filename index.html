@@ -717,6 +717,47 @@
       word-break: break-word;
     }
 
+    /* RESPALDO PARA POSTS DE X */
+    .x-fallback-card {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f172a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+
+    .x-fallback-label {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #475569;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .x-fallback-text {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #0f172a;
+      margin: 0 0 10px 0;
+    }
+
+    .x-fallback-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
     /* BARRA INFERIOR FIJA (5 PESTAÑAS) */
     .bottom-nav {
       position: fixed;
@@ -1107,11 +1148,89 @@
       return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
     }
 
+    function ensureXWidgetsLoaded() {
+      if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
+        window.twttr.widgets.load(document.getElementById('readerBody'));
+        return;
+      }
+      if (!document.getElementById('x-widgets-script')) {
+        const s = document.createElement('script');
+        s.id = 'x-widgets-script';
+        s.src = 'https://platform.twitter.com/widgets.js';
+        s.async = true;
+        s.onload = () => {
+          if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
+            window.twttr.widgets.load(document.getElementById('readerBody'));
+          }
+        };
+        document.body.appendChild(s);
+      }
+    }
+
+    function enhanceXEmbedsInReader(container) {
+      // Convertir bloques blockquote.twitter-tweet en tarjetas de respaldo visibles + widget de X
+      container.querySelectorAll('blockquote.twitter-tweet').forEach((bq) => {
+        const links = Array.from(bq.querySelectorAll('a'));
+        const tweetLink = links.reverse().find((a) => /https?:\/\/(www\.)?(x\.com|twitter\.com)\/[^/]+\/status\/\d+/i.test(a.href || '')) || links[0];
+        const tweetUrl = tweetLink ? tweetLink.href : '';
+
+        const cloneText = bq.cloneNode(true);
+        cloneText.querySelectorAll('a').forEach((a) => {
+          if (/t\.co\//i.test(a.textContent || '') || /https?:\/\/(www\.)?(x\.com|twitter\.com)/i.test(a.textContent || '')) {
+            a.remove();
+          }
+        });
+        const cleanTweetText = (cloneText.textContent || '').replace(/\s+/g, ' ').trim();
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'x-fallback-card';
+
+        const label = document.createElement('span');
+        label.className = 'x-fallback-label';
+        label.textContent = 'Publicación en X';
+        wrapper.appendChild(label);
+
+        if (cleanTweetText) {
+          const p = document.createElement('p');
+          p.className = 'x-fallback-text';
+          p.textContent = cleanTweetText;
+          wrapper.appendChild(p);
+        }
+
+        if (tweetUrl) {
+          const btn = document.createElement('a');
+          btn.className = 'x-fallback-link';
+          btn.href = tweetUrl;
+          btn.target = '_blank';
+          btn.rel = 'noopener noreferrer';
+          btn.textContent = 'Ver publicación original en X →';
+          wrapper.appendChild(btn);
+        }
+
+        // Mantener el blockquote original oculto/enlazado para el widget oficial si carga, o reemplazar si no tiene enlace
+        if (tweetUrl) {
+          bq.style.display = 'none';
+          bq.insertAdjacentElement('afterend', wrapper);
+        }
+      });
+
+      // Respaldar enlaces sueltos a posts de X que estén solos en un párrafo o div
+      container.querySelectorAll('a').forEach((a) => {
+        const href = a.href || '';
+        if (/https?:\/\/(www\.)?(x\.com|twitter\.com)\/[^/]+\/status\/\d+/i.test(href) && !a.closest('.x-fallback-card')) {
+          if (!a.className) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+        }
+      });
+    }
+
     function cleanArticleHtmlForApp(rawHtml, heroImageUrl) {
       const container = document.createElement('div');
       container.innerHTML = rawHtml || '';
 
-      // Quitar scripts, estilos, iframes rotos/vacíos y bloques de reproductor de audio del blog
+      // Quitar scripts, estilos, noscript y bloques de reproductor de audio del blog
       container.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
       container.querySelectorAll('[id*="escuchar"], [class*="escuchar"], [class*="audio-player"], [class*="tts"]').forEach((el) => {
         if (/escuchar nota|locución automatizada/i.test(el.textContent || '')) {
@@ -1119,9 +1238,13 @@
         }
       });
 
+      // Preparar respaldo de publicaciones de X
+      enhanceXEmbedsInReader(container);
+
       // Quitar nodos vacíos o que solo tienen espacios/br que generan huecos en blanco
       container.querySelectorAll('div, p, section, figure, span').forEach((el) => {
-        const hasMedia = el.querySelector('img, video, iframe, audio, svg, table, ul, ol, blockquote');
+        if (el.classList.contains('x-fallback-card')) return;
+        const hasMedia = el.querySelector('img, video, iframe, audio, svg, table, ul, ol, blockquote, .x-fallback-card');
         const textOnly = (el.textContent || '').replace(/\u00a0/g, ' ').trim();
         if (!hasMedia && !textOnly) {
           el.remove();
@@ -1145,6 +1268,7 @@
 
       // Limpiar estilos en línea rígidos (anchos fijos, alturas fijas o márgenes gigantes)
       container.querySelectorAll('*').forEach((el) => {
+        if (el.classList.contains('x-fallback-card') || el.closest('.x-fallback-card')) return;
         if (el.hasAttribute('width')) el.removeAttribute('width');
         if (el.hasAttribute('height')) el.removeAttribute('height');
         if (el.hasAttribute('style')) {
@@ -1323,7 +1447,7 @@
           const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : (isPhoto ? '<span class="media-badge">📷 La Foto</span>' : '');
           return `<article class="news-card is-hero" onclick="openReaderByIndex(${index})">
             <div class="news-card-media">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
               ${mediaTag}
             </div>
             <span class="news-tag">${art.primaryLabel}</span>
@@ -1347,7 +1471,7 @@
               </div>
             </div>
             <div class="news-card-thumb">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="lazy" />
             </div>
           </div>
         </article>`;
@@ -1362,7 +1486,7 @@
 
       const hasHero = art.image && art.image !== FALLBACK_IMG;
       const heroHtml = hasHero
-        ? `<div class="news-card-media" style="margin-bottom:12px;"><img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" /></div>`
+        ? `<div class="news-card-media" style="margin-bottom:12px;"><img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" /></div>`
         : '';
       const cleanedBody = cleanArticleHtmlForApp(art.contentHtml, hasHero ? art.image : '');
 
@@ -1379,6 +1503,10 @@
       const view = document.getElementById('readerView');
       view.scrollTop = 0;
       view.classList.add('is-open');
+
+      if (/twitter-tweet|x\.com|twitter\.com/i.test(cleanedBody)) {
+        ensureXWidgetsLoaded();
+      }
     }
 
     function closeReader() {
