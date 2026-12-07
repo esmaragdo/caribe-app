@@ -1077,15 +1077,15 @@
       guardados:    { title: 'Notas Guardadas',    label: '__SAVED__' }
     };
 
-    // ORDEN EXACTO DE SECCIONES EN PORTADA
+    // ORDEN EXACTO DE SECCIONES Y REGLAS EN PORTADA
     const PORTADA_BLOCKS = [
-      { key: 'mexico',     title: 'México',             label: 'México',             count: 3 },
-      { key: 'seguridad',  title: 'Seguridad y Narco',  label: 'Narcotráfico',       count: 3 },
-      { key: 'caribe',     title: 'Caribe Mexicano',    label: 'Caribe Mexicano',    count: 3 },
-      { key: 'elecciones', title: 'Elecciones QR 2027', label: 'Elecciones QR 2027', count: 2 },
-      { key: 'especial',   title: 'Especial',           label: 'Especial',           count: 2 },
-      { key: 'turismo',    title: 'Turismo',            label: 'Turismo',            count: 2 },
-      { key: 'lafoto',     title: 'La Foto',            label: 'Megafoto',           count: 2 }
+      { key: 'mexico',     title: 'México',             label: 'México',             count: 3, random: false },
+      { key: 'seguridad',  title: 'Seguridad y Narco',  label: 'Narcotráfico',       count: 3, random: false },
+      { key: 'caribe',     title: 'Caribe Mexicano',    label: 'Caribe Mexicano',    count: 3, random: false },
+      { key: 'elecciones', title: 'Elecciones QR 2027', label: 'Elecciones QR 2027', count: 3, random: false },
+      { key: 'especial',   title: 'Especial',           label: 'Especial',           count: 1, random: true  },
+      { key: 'turismo',    title: 'Turismo',            label: 'Turismo',            count: 3, random: false },
+      { key: 'lafoto',     title: 'La Foto',            label: 'Megafoto',           count: 1, random: true  }
     ];
 
     const DRAWER_ORDER = [
@@ -1113,6 +1113,15 @@
         return currentArticles.length - 1;
       }
       return idx;
+    }
+
+    function pickRandomItems(arr, count) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
     }
 
     // CARGADOR JSONP NATIVO PARA BLOGGER
@@ -1544,14 +1553,15 @@
         .then((json) => ((json && json.feed && json.feed.entry) ? json.feed.entry.map(normalizeBloggerEntry) : []))
         .catch(() => []);
 
-      const sectionPromises = PORTADA_BLOCKS.map((blk) =>
-        fetchBloggerJsonp(`/feeds/posts/default/-/${encodeURIComponent(blk.label)}?max-results=8`)
+      const sectionPromises = PORTADA_BLOCKS.map((blk) => {
+        const fetchCount = blk.random ? 15 : 10;
+        return fetchBloggerJsonp(`/feeds/posts/default/-/${encodeURIComponent(blk.label)}?max-results=${fetchCount}`)
           .then((json) => {
             const entries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
             return { block: blk, items: entries.map(normalizeBloggerEntry) };
           })
-          .catch(() => ({ block: blk, items: [] }))
-      );
+          .catch(() => ({ block: blk, items: [] }));
+      });
 
       Promise.all([extraPromise, destacadaPromise, fallbackLatestPromise, ...sectionPromises]).then(([extraList, destacadaList, latestList, ...sectionResults]) => {
         const excludedIds = new Set();
@@ -1583,15 +1593,16 @@
 
         // 3. Secciones en el orden exacto solicitado
         sectionResults.forEach(({ block, items }) => {
-          const cronologicas = items.filter((it) => !excludedIds.has(it.id)).slice(0, block.count);
-          if (!cronologicas.length) return;
+          const candidates = items.filter((it) => !excludedIds.has(it.id));
+          const selectedItems = block.random ? pickRandomItems(candidates, block.count) : candidates.slice(0, block.count);
+          if (!selectedItems.length) return;
 
           htmlOutput += `<section class="section-block">
             <div class="section-block-head">
               <h2 class="section-block-title">${block.title}</h2>
               <button type="button" class="section-block-more" onclick="selectSection('${block.key}')">Ver sección →</button>
             </div>
-            <div class="news-list">${cronologicas.map((art, i) => renderBigCardHtml(art, i + 1, block.key, false)).join('')}</div>
+            <div class="news-list">${selectedItems.map((art, i) => renderBigCardHtml(art, i + 1, block.key, false)).join('')}</div>
           </section>`;
         });
 
