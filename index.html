@@ -231,35 +231,231 @@
       white-space: nowrap;
     }
 
-    /* BANNER DE INSTALACIÓN PWA */
-    .install-banner {
+    /* BANNER GRÁFICO DE INSTALACIÓN PWA (ALTO IMPACTO) */
+    .install-card {
       display: none;
-      margin: 12px 16px 0 16px;
-      padding: 12px 14px;
-      background: #0f172a;
+      margin: 14px 16px 2px 16px;
+      padding: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
-      border-radius: 14px;
+      border-radius: 16px;
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.28);
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
+      gap: 12px;
+      position: relative;
     }
 
-    .install-banner.is-visible {
+    .install-card.is-visible {
       display: flex;
     }
 
-    .install-btn {
+    .install-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .install-app-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
       background: #ffffff;
+      padding: 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .install-app-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .install-copy {
+      min-width: 0;
+    }
+
+    .install-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-bottom: 3px;
+    }
+
+    .install-heading {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #ffffff;
+      margin: 0 0 2px 0;
+    }
+
+    .install-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .install-card-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .install-cta-btn {
+      background: #f59e0b;
       color: #0f172a;
       border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
+      border-radius: 10px;
+      padding: 9px 13px;
       font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .install-cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    .install-close-x {
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* MODAL GRÁFICO PASO A PASO PARA IPHONE */
+    .ios-guide-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 95;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 16px calc(20px + var(--safe-bottom)) 16px;
+    }
+
+    .ios-guide-overlay.is-open {
+      display: flex;
+    }
+
+    .ios-guide-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      animation: slideUpSheet 0.22s ease-out;
+    }
+
+    @keyframes slideUpSheet {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .ios-guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .ios-guide-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .ios-step-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ios-step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+    }
+
+    .ios-step-num {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #0284c7;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .ios-step-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .ios-safari-note {
+      font-size: 11px;
+      color: #475569;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 10px 0 14px 0;
+      line-height: 1.4;
+    }
+
+    .ios-guide-done {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
     /* CONTENEDOR PRINCIPAL DE NOTICIAS */
@@ -604,10 +800,78 @@
     </div>
   </section>
 
-  <!-- BANNER DE INSTALACIÓN EN TELÉFONO -->
-  <div class="install-banner" id="installBanner">
-    <span id="installBannerText">Instala CARIBE.MX en tu pantalla de inicio para leer más rápido.</span>
-    <button type="button" class="install-btn" id="installActionBtn">Instalar</button>
+  <!-- BANNER GRÁFICO DE INSTALACIÓN EN TELÉFONO -->
+  <div class="install-card" id="installBanner">
+    <div class="install-card-left">
+      <div class="install-app-icon">
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieFEnChtdbY8dKNMc3iYqZKa9LgKUMysiCO2j8AmHgGjXtLJUEU5gjP9jp77bZHdaqgEQqV4jQR3C5THWVVHoCJJM_WXGaXYobGszTsbUJvrei763Vc-DbBRWfWI6Y-SeMWhjU-wWkB8lgaMeW9zO1hoFU-Mp-NMZWF7vD6emjv1dUzuT3W9p1uGpeo8Qq/s192/LOGO_C_TRANS.png" alt="App CARIBE.MX" />
+      </div>
+      <div class="install-copy">
+        <span class="install-badge">App Oficial Gratis</span>
+        <h2 class="install-heading" id="installHeading">Pon CARIBE.MX en tu pantalla</h2>
+        <p class="install-sub" id="installSub">Sin descargar de tiendas • Acceso directo</p>
+      </div>
+    </div>
+    <div class="install-card-right">
+      <button type="button" class="install-cta-btn" id="installActionBtn">Instalar</button>
+      <button type="button" class="install-close-x" onclick="dismissInstallBanner()" aria-label="Ocultar aviso">✕</button>
+    </div>
+  </div>
+
+  <!-- MODAL GRÁFICO PASO A PASO PARA IPHONE -->
+  <div class="ios-guide-overlay" id="iosGuideModal" onclick="if(event.target===this) toggleIosGuide(false)">
+    <div class="ios-guide-sheet">
+      <div class="ios-guide-header">
+        <h3 class="ios-guide-title">Instalar CARIBE.MX en tu iPhone</h3>
+        <button type="button" class="icon-btn" onclick="toggleIosGuide(false)">✕</button>
+      </div>
+
+      <div class="ios-step-card">
+        <div class="ios-step-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ios-step-num">Paso 1</div>
+          <div class="ios-step-text">Toca el ícono <strong>Compartir</strong> (el cuadro con la flecha hacia arriba en la barra de tu navegador).</div>
+        </div>
+      </div>
+
+      <div class="ios-step-card">
+        <div class="ios-step-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ios-step-num">Paso 2</div>
+          <div class="ios-step-text">Desliza el menú hacia abajo y selecciona <strong>"Agregar a pantalla de inicio"</strong>.</div>
+        </div>
+      </div>
+
+      <div class="ios-step-card">
+        <div class="ios-step-icon" style="background:#dcfce7; color:#15803d;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ios-step-num" style="color:#15803d;">Paso 3</div>
+          <div class="ios-step-text">Toca <strong>"Agregar"</strong> arriba a la derecha y el ícono de <strong>CARIBE.MX</strong> quedará listo en tu iPhone.</div>
+        </div>
+      </div>
+
+      <div class="ios-safari-note">
+        <strong>Tip:</strong> Si abriste este enlace desde WhatsApp, Facebook o Chrome, ábrelo primero en <strong>Safari</strong> para que aparezca la opción <em>Agregar a pantalla de inicio</em>.
+      </div>
+
+      <button type="button" class="ios-guide-done" onclick="toggleIosGuide(false)">Entendido</button>
+    </div>
   </div>
 
   <!-- FEED DE NOTICIAS -->
@@ -694,7 +958,7 @@
     let deferredInstallPrompt = null;
     let jsonpCounter = 0;
 
-    // CARGADOR JSONP NATIVO PARA BLOGGER (EVITA BLOQUEO CORS DESDE GITHUB.IO)
+    // CARGADOR JSONP NATIVO PARA BLOGGER
     function fetchBloggerJsonp(pathWithParams) {
       return new Promise((resolve, reject) => {
         const cbName = '__caribeFeedCb_' + (++jsonpCounter) + '_' + Date.now();
@@ -735,13 +999,27 @@
       });
     }
 
-    // 2. BANNER DE INSTALACIÓN ANDROID / iOS
+    // 2. BANNER GRÁFICO DE INSTALACIÓN ANDROID / DESKTOP / IPHONE
+    function dismissInstallBanner() {
+      const banner = document.getElementById('installBanner');
+      if (banner) banner.classList.remove('is-visible');
+    }
+
+    function toggleIosGuide(open) {
+      const modal = document.getElementById('iosGuideModal');
+      if (!modal) return;
+      modal.classList.toggle('is-open', !!open);
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
       const banner = document.getElementById('installBanner');
       const btn = document.getElementById('installActionBtn');
+      const sub = document.getElementById('installSub');
       if (banner && btn) {
+        if (sub) sub.textContent = 'Toca el botón para instalarla en 1 segundo';
+        btn.textContent = 'Instalar';
         banner.classList.add('is-visible');
         btn.onclick = async () => {
           banner.classList.remove('is-visible');
@@ -757,12 +1035,12 @@
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
       if (isIos && !isStandalone) {
         const banner = document.getElementById('installBanner');
-        const txt = document.getElementById('installBannerText');
+        const sub = document.getElementById('installSub');
         const btn = document.getElementById('installActionBtn');
-        if (banner && txt && btn) {
-          txt.textContent = 'En iPhone: toca Compartir (□↑) y "Agregar a inicio".';
-          btn.textContent = 'Cerrar';
-          btn.onclick = () => banner.classList.remove('is-visible');
+        if (banner && btn) {
+          if (sub) sub.textContent = 'Toca aquí para ver los 3 pasos rápidos en iPhone';
+          btn.textContent = 'Ver pasos';
+          btn.onclick = () => toggleIosGuide(true);
           banner.classList.add('is-visible');
         }
       }
@@ -960,7 +1238,7 @@
           const mediaTag = isVideo ? '<span class="media-badge">▶ Video</span>' : (isPhoto ? '<span class="media-badge">📷 La Foto</span>' : '');
           return `<article class="news-card is-hero" onclick="openReaderByIndex(${index})">
             <div class="news-card-media">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="${index < 2 ? 'eager' : 'lazy'}" />
               ${mediaTag}
             </div>
             <span class="news-tag">${art.primaryLabel}</span>
@@ -984,7 +1262,7 @@
               </div>
             </div>
             <div class="news-card-thumb">
-              <img src="${art.image}" alt="${art.title.replace(/"/g, '&quot;')}" loading="lazy" />
+              <img src="${art.image}" alt="${art.title.replace(/"/g, '"')}" loading="lazy" />
             </div>
           </div>
         </article>`;
