@@ -1105,6 +1105,7 @@
     let activeReaderArticle = null;
     let deferredInstallPrompt = null;
     let jsonpCounter = 0;
+    let latestKnownTopId = null;
 
     function registerArticleInPool(art) {
       const idx = currentArticles.findIndex((a) => a.id === art.id);
@@ -1465,7 +1466,7 @@
     }
 
     // 6. JERARQUÍA EDITORIAL Y SECCIONES EN FOTO GRANDE
-    function selectSection(key) {
+    function selectSection(key, silent = false) {
       activeSectionKey = key;
       toggleDrawer(false);
 
@@ -1476,7 +1477,7 @@
       const sec = SECTIONS[key] || SECTIONS.portada;
 
       if (key === 'portada') {
-        loadPortadaJerarquica();
+        loadPortadaJerarquica(silent);
         return;
       }
 
@@ -1487,11 +1488,11 @@
         return;
       }
 
-      loadFeedSection(sec.label, key);
+      loadFeedSection(sec.label, key, silent);
     }
 
-    function refreshCurrentSection() {
-      selectSection(activeSectionKey);
+    function refreshCurrentSection(silent = false) {
+      selectSection(activeSectionKey, silent);
       loadLiveIndicators();
     }
 
@@ -1536,10 +1537,11 @@
       </article>`;
     }
 
-    function loadPortadaJerarquica() {
+    function loadPortadaJerarquica(silent = false) {
       const root = document.getElementById('newsFeedRoot');
-      root.innerHTML = '<div class="state-box">Cargando portada de CARIBE.MX...</div>';
-      currentArticles = [];
+      if (!silent) {
+        root.innerHTML = '<div class="state-box">Cargando portada de CARIBE.MX...</div>';
+      }
 
       const extraPromise = fetchBloggerJsonp(`/feeds/posts/default/-/${encodeURIComponent(EXTRA_LABEL)}?max-results=4`)
         .then((json) => ((json && json.feed && json.feed.entry) ? json.feed.entry.map(normalizeBloggerEntry) : []))
@@ -1564,6 +1566,11 @@
       });
 
       Promise.all([extraPromise, destacadaPromise, fallbackLatestPromise, ...sectionPromises]).then(([extraList, destacadaList, latestList, ...sectionResults]) => {
+        if (latestList[0] && latestList[0].id) {
+          latestKnownTopId = latestList[0].id;
+        }
+
+        currentArticles = [];
         const excludedIds = new Set();
         let htmlOutput = '';
 
@@ -1610,9 +1617,11 @@
       });
     }
 
-    function loadFeedSection(labelName, sectionKey) {
+    function loadFeedSection(labelName, sectionKey, silent = false) {
       const root = document.getElementById('newsFeedRoot');
-      root.innerHTML = '<div class="state-box">Sincronizando con CARIBE.MX...</div>';
+      if (!silent) {
+        root.innerHTML = '<div class="state-box">Sincronizando con CARIBE.MX...</div>';
+      }
 
       const path = `/feeds/posts/default/-/${encodeURIComponent(labelName)}?max-results=18`;
 
@@ -1624,7 +1633,9 @@
           renderArticlesList(filtered, sectionKey);
         })
         .catch(() => {
-          root.innerHTML = '<div class="state-box">No se pudo conectar con CARIBE.MX. Revisa tu conexión e intenta de nuevo.</div>';
+          if (!silent) {
+            root.innerHTML = '<div class="state-box">No se pudo conectar con CARIBE.MX. Revisa tu conexión e intenta de nuevo.</div>';
+          }
         });
     }
 
@@ -1757,6 +1768,32 @@
           if (wind || rain) document.getElementById('kpiClimaSub').textContent = `Viento ${wind || '-'} | Lluvia ${rain || '-'}`;
         }).catch(() => {});
     }
+
+    // 9. AUTO-ACTUALIZACIÓN SILENCIOSA EN SEGUNDO PLANO (SIN AVISOS)
+    function silentBackgroundSync() {
+      if (document.hidden || activeReaderArticle || activeSectionKey === 'guardados') return;
+
+      fetchBloggerJsonp('/feeds/posts/default?max-results=1')
+        .then((json) => {
+          const entries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
+          if (!entries.length) return;
+          const newestId = (entries[0].id && entries[0].id.$t) ? entries[0].id.$t : '';
+          if (!newestId) return;
+
+          if (latestKnownTopId && newestId !== latestKnownTopId) {
+            latestKnownTopId = newestId;
+            refreshCurrentSection(true);
+          } else if (!latestKnownTopId) {
+            latestKnownTopId = newestId;
+          }
+        })
+        .catch(() => {});
+    }
+
+    setInterval(silentBackgroundSync, 120000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) silentBackgroundSync();
+    });
 
     // INICIO
     selectSection('portada');
